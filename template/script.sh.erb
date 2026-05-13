@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# Log node and port
+echo "$(date): Running on node ${host}:$port"
+
+# Load the required environment
+<% if context.environment_check == "1" %>
+<%= context.custom_environment.gsub(/\r\n?/, "\n") %>
+<% end %>
+
+# Load modules
+module load <%= context.auto_modules_julia %>
+module list
+
+# Julia envs
+export JULIA_NUM_THREADS=${SLURM_CPUS_ON_NODE}
+echo "JULIA_NUM_THREADS: ${JULIA_NUM_THREADS}"
+
+# Install Pluto
+echo "$(date): Installing Pluto"
+echo ""
+
+julia -e 'using Pkg; Pkg.add("Pluto")'
+
+# Start Pluto
+echo "$(date): Starting Pluto"
+echo ""
+
+julia -e '
+using Pluto
+Pluto.run(Pluto.ServerSession(
+    secret = ENV["secret"],
+    options = Pluto.Configuration.from_flat_kwargs(
+        host = "0.0.0.0",
+        port = parse(Int, ENV["port"]),
+        launch_browser = false,
+        auto_reload_from_file = true
+    )
+))
+'

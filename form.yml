@@ -1,0 +1,34 @@
+---
+title: "Pluto"
+cluster:
+  - 2e
+
+form:
+  - auto_modules_julia
+  - environment_check
+  - custom_environment
+  - auto_accounts
+  - auto_queues
+  - global_bc_num_hours
+  - global_cores
+  - global_memory
+  - global_advanced
+  - global_sbatch_options
+  - bc_email_on_started
+
+attributes:
+  environment_check:
+    widget: check_box
+    label: Use custom environment
+    html_options:
+      data:
+        hide-custom-environment-when-un-checked: true
+  custom_environment:
+    widget: text_area
+    label: Environment setup (drag text area to enlarge)
+    help: |
+      - Enter all the commands (e.g. module load, source activate) required to setup your custom environment prior to launching Pluto (session is handled automatically)
+      - Anaconda environments should use: `source activate <env_name>`
+    value: |
+        module load anaconda
+        source activate env_name
